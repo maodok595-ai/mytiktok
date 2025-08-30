@@ -1,0 +1,39 @@
+Je veux créer une application web nommée **SAMA-TIKTOK** qui permet de télécharger une vidéo TikTok à partir de son URL, de la modifier pour la rendre originale, et de la republier sur TikTok en assurant que la vidéo soit monétisable et non détectée comme une réutilisation.
+
+Voici les critères de l'application :
+
+### Fonctionnalités :
+1. **Téléchargement de la vidéo TikTok** : 
+   - L'application doit permettre à l'utilisateur de saisir l'URL d'une vidéo TikTok.
+   - La vidéo doit être téléchargée depuis TikTok via l'URL fournie par l'utilisateur (utiliser un outil comme `yt-dlp` ou une alternative pour extraire le fichier vidéo).
+
+2. **Modification de la vidéo pour la rendre originale** :
+   - **Découper la vidéo** : La vidéo téléchargée doit être découpée à une **durée maximale de 60 secondes**.
+   - **Ajout de narration** : L'application doit générer un script de narration basé sur le contenu de la vidéo. La narration doit être générée par une IA, par exemple via un modèle de génération de texte (gTTS, ou une autre bibliothèque TTS).
+   - **Ajout de captions** : Générer des captions synchronisées avec la narration et les placer correctement sur la vidéo.
+   - **Ajout d'effets visuels** : Ajouter des transitions, des filtres, ou tout autre effet visuel pour personnaliser davantage la vidéo.
+
+3. **Monétisation et conformité TikTok** :
+   - La vidéo modifiée doit respecter les critères de **monétisation de TikTok** : le contenu doit être original, respecter les droits d’auteur, et ne pas enfreindre les politiques de la communauté.
+   - Ajouter un petit **watermark** (logo ou texte) à la vidéo pour indiquer qu'elle a été modifiée (cela peut être un logo personnalisé ou une mention discrète).
+
+4. **Téléchargement et Republish sur TikTok** :
+   - Une fois la vidéo modifiée, l'utilisateur doit pouvoir **télécharger la vidéo modifiée**.
+   - Fournir un lien de téléchargement direct de la vidéo modifiée.
+
+5. **Backend** :
+   - Utiliser **FastAPI** pour gérer l'API de l'application, qui inclut un endpoint permettant de recevoir l'URL de la vidéo TikTok, de traiter la vidéo (découper, ajouter narration et captions, etc.), et de retourner la vidéo modifiée pour téléchargement.
+   
+6. **Frontend** :
+   - Créer une interface simple en **HTML et JavaScript** permettant à l'utilisateur d'entrer l'URL de la vidéo TikTok, de visualiser la progression du traitement, et de télécharger la vidéo modifiée.
+   
+7. **Outils à utiliser** :
+   - Utiliser **yt-dlp** ou un autre outil similaire pour télécharger la vidéo depuis TikTok.
+   - Utiliser **MoviePy** pour découper et ajouter des effets visuels à la vidéo.
+   - Utiliser **gTTS** ou un autre moteur TTS pour la narration.
+   - Ajouter des **captions** et des **watermarks** pour personnaliser la vidéo.
+
+### Résumé :
+L'objectif est de créer une application où un utilisateur peut télécharger une vidéo TikTok, la modifier en ajoutant une narration, des effets, et des captions, puis la republier sur TikTok avec un watermark pour la rendre originale, tout en étant conforme aux critères de monétisation.
+
+Crée une application complète avec le backend en FastAPI et un frontend en HTML/JS. L'application doit être fonctionnelle sur Replit et permettre à l'utilisateur de récupérer une vidéo TikTok modifiée prête à être téléchargée et republiée sur TikTok.
