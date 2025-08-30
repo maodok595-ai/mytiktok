@@ -170,7 +170,6 @@ def process_video(input_path: str, output_path: str, job_id: str):
             audio_codec='aac',
             temp_audiofile=f'temp/{job_id}_temp-audio.m4a',
             remove_temp=True,
-            verbose=False,
             logger=None
         )
         
