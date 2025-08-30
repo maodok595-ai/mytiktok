@@ -169,8 +169,7 @@ def process_video(input_path: str, output_path: str, job_id: str):
             codec='libx264',
             audio_codec='aac',
             temp_audiofile=f'temp/{job_id}_temp-audio.m4a',
-            remove_temp=True,
-            logger=None
+            remove_temp=True
         )
         
         # Clean up
