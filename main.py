@@ -151,7 +151,7 @@ def process_video(input_path: str, output_path: str, job_id: str):
         
         # Add visual effect: slight zoom
         update_job_status(job_id, "processing", 70, "Ajout d'effets visuels...")
-        video = video.resized(lambda size: (int(size[0] * 1.02), int(size[1] * 1.02)))
+        video = video.resized(1.02)
         
         # Composite video with all elements
         update_job_status(job_id, "processing", 75, "Composition vidéo finale...")
