@@ -9,6 +9,7 @@ dependencies = [
     "gtts>=2.5.4",
     "moviepy>=2.2.1",
     "pydantic>=2.11.7",
+    "python-multipart>=0.0.20",
     "trafilatura>=2.0.0",
     "uvicorn>=0.35.0",
     "yt-dlp>=2025.8.27",

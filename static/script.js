@@ -6,7 +6,7 @@ const inputForm = document.getElementById('input-form');
 const processingStatus = document.getElementById('processing-status');
 const successState = document.getElementById('success-state');
 const errorState = document.getElementById('error-state');
-const tiktokUrlInput = document.getElementById('tiktok-url');
+const videoFileInput = document.getElementById('video-file');
 const processBtn = document.getElementById('process-btn');
 const progressBar = document.getElementById('progress-bar');
 const progressText = document.getElementById('progress-text');
@@ -38,9 +38,9 @@ function updateProgress(progress, message) {
     statusMessage.textContent = message;
 }
 
-function validateTikTokUrl(url) {
-    const tiktokPattern = /^https?:\/\/(www\.)?(vm\.)?tiktok\.com\/.+/i;
-    return tiktokPattern.test(url);
+function validateVideoFile(file) {
+    if (!file) return false;
+    return file.type.startsWith('video/');
 }
 
 function showError(message) {
@@ -64,47 +64,48 @@ function resetForm() {
     }
     
     // Reset form
-    tiktokUrlInput.value = '';
+    videoFileInput.value = '';
     processBtn.disabled = false;
     
     // Reset progress
-    updateProgress(0, 'Ready to process...');
+    updateProgress(0, 'Prêt pour le traitement...');
     
     // Show input form
     showOnly(inputForm);
 }
 
 async function startProcessing() {
-    const url = tiktokUrlInput.value.trim();
+    const file = videoFileInput.files[0];
     
-    // Validate URL
-    if (!url) {
-        alert('Please enter a TikTok URL');
+    // Validate file
+    if (!file) {
+        alert('Veuillez sélectionner un fichier vidéo');
         return;
     }
     
-    if (!validateTikTokUrl(url)) {
-        alert('Please enter a valid TikTok URL');
+    if (!validateVideoFile(file)) {
+        alert('Veuillez sélectionner un fichier vidéo valide');
         return;
     }
     
     try {
         // Disable button
         processBtn.disabled = true;
-        processBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Starting...';
+        processBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Téléchargement...';
+        
+        // Create FormData for file upload
+        const formData = new FormData();
+        formData.append('file', file);
         
         // Start processing
-        const response = await fetch('/process', {
+        const response = await fetch('/upload', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ url: url })
+            body: formData
         });
         
         if (!response.ok) {
             const errorData = await response.json();
-            throw new Error(errorData.detail || 'Failed to start processing');
+            throw new Error(errorData.detail || 'Erreur lors du téléchargement');
         }
         
         const data = await response.json();
@@ -112,7 +113,7 @@ async function startProcessing() {
         
         // Show processing status
         showOnly(processingStatus);
-        updateProgress(0, 'Processing started...');
+        updateProgress(0, 'Traitement démarré...');
         
         // Start status checking
         checkStatus();
@@ -121,8 +122,8 @@ async function startProcessing() {
     } catch (error) {
         console.error('Error starting processing:', error);
         processBtn.disabled = false;
-        processBtn.innerHTML = '<i class="fas fa-magic me-2"></i>Process Video';
-        showError(`Failed to start processing: ${error.message}`);
+        processBtn.innerHTML = '<i class="fas fa-magic me-2"></i>Traiter la vidéo';
+        showError(`Erreur lors du traitement: ${error.message}`);
     }
 }
 
@@ -156,15 +157,15 @@ async function checkStatus() {
                 break;
                 
             case 'downloading':
-                statusTitle.textContent = 'Downloading Video';
+                statusTitle.textContent = 'Téléchargement vidéo';
                 break;
                 
             case 'processing':
-                statusTitle.textContent = 'Processing Video';
+                statusTitle.textContent = 'Traitement vidéo';
                 break;
                 
             default:
-                statusTitle.textContent = 'Processing Your Video';
+                statusTitle.textContent = 'Traitement de votre vidéo';
         }
         
     } catch (error) {
@@ -177,17 +178,10 @@ async function checkStatus() {
 
 // Event listeners
 document.addEventListener('DOMContentLoaded', function() {
-    // Enter key support for URL input
-    tiktokUrlInput.addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            startProcessing();
-        }
-    });
-    
-    // Real-time URL validation
-    tiktokUrlInput.addEventListener('input', function() {
-        const url = this.value.trim();
-        const isValid = url === '' || validateTikTokUrl(url);
+    // File input validation
+    videoFileInput.addEventListener('change', function() {
+        const file = this.files[0];
+        const isValid = validateVideoFile(file);
         
         if (isValid) {
             this.classList.remove('is-invalid');

@@ -1,7 +1,7 @@
 import os
 import uuid
 import asyncio
-from fastapi import FastAPI, HTTPException, BackgroundTasks
+from fastapi import FastAPI, HTTPException, BackgroundTasks, UploadFile, File
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
@@ -13,6 +13,7 @@ import traceback
 import logging
 from gtts import gTTS
 import tempfile
+import shutil
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -33,6 +34,10 @@ job_status: Dict[str, Dict[str, Any]] = {}
 
 class VideoRequest(BaseModel):
     url: str
+
+class UploadResponse(BaseModel):
+    job_id: str
+    message: str
 
 class JobStatusResponse(BaseModel):
     job_id: str
@@ -211,10 +216,60 @@ async def process_video_async(url: str, job_id: str):
         logger.error(f"Error in async processing: {str(e)}")
         update_job_status(job_id, "error", 0, "Processing failed", error=str(e))
 
+async def process_uploaded_video_async(input_path: str, job_id: str):
+    """Async wrapper for uploaded video processing"""
+    try:
+        final_output = f"downloads/{job_id}_modified.mp4"
+        
+        update_job_status(job_id, "processing", 30, "Début du traitement vidéo...")
+        
+        # Process the video
+        await asyncio.get_event_loop().run_in_executor(
+            None, process_video, input_path, final_output, job_id
+        )
+        
+        # Clean up temp file
+        if os.path.exists(input_path):
+            os.remove(input_path)
+            
+    except Exception as e:
+        logger.error(f"Error in async processing: {str(e)}")
+        update_job_status(job_id, "error", 0, "Erreur lors du traitement", error=str(e))
+
 @app.get("/")
 async def read_root():
     """Serve the main page"""
     return FileResponse("static/index.html")
+
+@app.post("/upload", response_model=UploadResponse)
+async def upload_video(background_tasks: BackgroundTasks, file: UploadFile = File(...)):
+    """Upload and process video file"""
+    try:
+        # Validate file type
+        if not file.content_type or not file.content_type.startswith('video/'):
+            raise HTTPException(status_code=400, detail="Veuillez télécharger un fichier vidéo valide")
+        
+        # Generate unique job ID
+        job_id = str(uuid.uuid4())
+        
+        # Save uploaded file
+        file_extension = os.path.splitext(file.filename)[1] if file.filename else '.mp4'
+        temp_input = f"temp/{job_id}_input{file_extension}"
+        
+        with open(temp_input, "wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
+        
+        # Initialize job status
+        update_job_status(job_id, "queued", 0, "Vidéo téléchargée, traitement en cours...")
+        
+        # Start background processing
+        background_tasks.add_task(process_uploaded_video_async, temp_input, job_id)
+        
+        return UploadResponse(job_id=job_id, message="Traitement démarré")
+        
+    except Exception as e:
+        logger.error(f"Error uploading file: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/process", response_model=dict)
 async def process_video_endpoint(request: VideoRequest, background_tasks: BackgroundTasks):
