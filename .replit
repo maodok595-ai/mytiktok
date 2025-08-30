@@ -1,2 +1,48 @@
+modules = ["python-3.11"]
 [agent]
 expertMode = true
+integrations = ["web_scraper==1.0.0"]
+
+[nix]
+channel = "stable-25_05"
+packages = ["ffmpeg-full", "imagemagickBig", "libxcrypt"]
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "FastAPI Server"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "install_dependencies"
+
+[[workflows.workflow]]
+name = "FastAPI Server"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "uv add fastapi uvicorn yt-dlp moviepy gtts && python main.py"
+waitForPort = 5000
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow]]
+name = "install_dependencies"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "uv add fastapi uvicorn yt-dlp moviepy"
+
+[[ports]]
+localPort = 5000
+externalPort = 80
