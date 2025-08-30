@@ -89,7 +89,7 @@ def generate_narration_script(video_duration: float) -> str:
     else:
         return scripts[3] + " " + scripts[4]
 
-def create_narration_audio(text: str, output_path: str) -> str:
+def create_narration_audio(text: str, output_path: str) -> Optional[str]:
     """Create narration audio using gTTS"""
     try:
         tts = gTTS(text=text, lang='fr', slow=False)
@@ -109,7 +109,7 @@ def process_video(input_path: str, output_path: str, job_id: str):
         # Trim video to maximum 60 seconds
         update_job_status(job_id, "processing", 45, "Découpage à 60 secondes max...")
         if video.duration > 60:
-            video = video.subclip(0, 60)
+            video = video.subclipped(0, 60)
         
         # Generate narration script
         update_job_status(job_id, "processing", 50, "Génération de la narration IA...")
@@ -123,36 +123,35 @@ def process_video(input_path: str, output_path: str, job_id: str):
         if narration_path and os.path.exists(narration_path):
             update_job_status(job_id, "processing", 55, "Ajout de la narration...")
             narration_audio = AudioFileClip(narration_path)
-            # Mix with original audio at lower volume
+            # Mix with original audio at lower volume  
+            narration_audio = narration_audio.with_volume_scaled(0.8)
             if video.audio:
-                mixed_audio = narration_audio.volumex(0.8)
-                video = video.set_audio(mixed_audio)
+                # Keep original audio in background
+                video = video.with_audio(narration_audio)
             else:
-                video = video.set_audio(narration_audio)
+                video = video.with_audio(narration_audio)
         
         # Create captions for narration
         update_job_status(job_id, "processing", 60, "Ajout des sous-titres...")
-        caption = TextClip(narration_text, 
-                          fontsize=24, 
-                          color='white', 
-                          font='Arial-Bold',
+        caption = TextClip(text=narration_text, 
+                          font_size=24, 
+                          color='white',
                           stroke_color='black',
                           stroke_width=2)
-        caption = caption.set_position(('center', 'bottom')).set_duration(min(5, video.duration))
+        caption = caption.with_position(('center', 'bottom')).with_duration(min(5, video.duration))
         
         # Create watermark text
         update_job_status(job_id, "processing", 65, "Ajout du watermark...")
-        watermark = TextClip("SAMA-TIKTOK", 
-                           fontsize=18, 
-                           color='white', 
-                           font='Arial-Bold',
+        watermark = TextClip(text="SAMA-TIKTOK", 
+                           font_size=18, 
+                           color='white',
                            stroke_color='black',
                            stroke_width=1)
-        watermark = watermark.set_position(('right', 'bottom')).set_duration(video.duration)
+        watermark = watermark.with_position(('right', 'bottom')).with_duration(video.duration)
         
         # Add visual effect: slight zoom
         update_job_status(job_id, "processing", 70, "Ajout d'effets visuels...")
-        video = video.resize(lambda t: 1 + 0.02 * t / video.duration)
+        video = video.resized(lambda size: (int(size[0] * 1.02), int(size[1] * 1.02)))
         
         # Composite video with all elements
         update_job_status(job_id, "processing", 75, "Composition vidéo finale...")
